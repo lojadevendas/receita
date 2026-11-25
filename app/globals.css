@@ -1,0 +1,31 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: light; }
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { @apply bg-nata font-sans text-cacau antialiased; }
+  h1, h2, h3 { @apply font-display font-normal; letter-spacing: -0.01em; }
+  :focus-visible { @apply outline-none ring-2 ring-acafrao ring-offset-2 ring-offset-nata; }
+  ::selection { @apply bg-acafrao text-white; }
+}
+
+@layer components {
+  .container-cb { @apply mx-auto w-full max-w-6xl px-5 sm:px-8; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-[0.95rem] font-semibold transition disabled:cursor-not-allowed disabled:opacity-60; }
+  .btn-primary { @apply btn bg-acafrao text-white shadow-[0_10px_24px_-10px_rgba(232,115,28,.8)] hover:bg-acafrao-600; }
+  .btn-ghost { @apply btn border border-current/30 hover:bg-white/10; }
+  .btn-outline { @apply btn border border-canela/30 text-canela hover:border-canela hover:bg-white; }
+  .field { @apply w-full rounded-xl border border-canela/20 bg-white px-4 py-3 text-cacau placeholder:text-canela/50 focus:border-acafrao focus:outline-none focus:ring-2 focus:ring-acafrao/30; }
+  .label { @apply mb-1.5 block text-sm font-medium text-canela; }
+  .section { @apply py-20 sm:py-28; }
+  .h-section { @apply text-4xl leading-[1.1] sm:text-5xl; }
+  .lead { @apply max-w-[60ch] text-lg leading-relaxed text-canela; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
