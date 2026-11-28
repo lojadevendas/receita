@@ -33,6 +33,7 @@ export type Order = {
   status: OrderStatus;
   payment_method: PaymentMethod;
   provider_transaction_id: string | null;
+  provider_response?: { mode?: string; pay_to?: string } | null;
   paid_at: string | null;
   created_at: string;
   order_items?: { id: string; ebook_id: string | null; title: string; price_mt: number }[];

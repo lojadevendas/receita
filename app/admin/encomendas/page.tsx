@@ -5,6 +5,9 @@ import { formatDate, formatMT } from "@/lib/format";
 import { supabaseBrowser } from "@/lib/supabase/browser";
 import type { Order, OrderStatus } from "@/lib/types";
 
+const isManual = (o: Order) => o.provider_response?.mode === "manual";
+const methodLabel = (o: Order) => (o.payment_method === "mpesa" ? "M-Pesa" : "e-Mola");
+
 export default function AdminEncomendas() {
   const db = supabaseBrowser();
   const [orders, setOrders] = useState<Order[]>([]);
@@ -22,7 +25,10 @@ export default function AdminEncomendas() {
   async function setStatus(o: Order, status: OrderStatus) {
     const extra = status === "paid" ? { paid_at: new Date().toISOString() } : {};
     const label = STATUS_LABEL[status].toLowerCase();
-    if (!confirm(`Marcar a encomenda ${o.reference} como ${label}?${status === "paid" ? " O cliente passa a poder descarregar os PDFs." : ""}`)) return;
+    const check = status === "paid" && isManual(o)
+      ? `\n\nConfirme primeiro no SMS do ${methodLabel(o)} que recebeu ${formatMT(o.total_mt)}${o.provider_transaction_id ? ` com o código ${o.provider_transaction_id}` : ""}.`
+      : "";
+    if (!confirm(`Marcar a encomenda ${o.reference} como ${label}?${status === "paid" ? " O cliente passa a poder descarregar os PDFs." : ""}${check}`)) return;
     await db.from("orders").update({ status, ...extra }).eq("id", o.id);
     load();
   }
@@ -48,17 +54,24 @@ export default function AdminEncomendas() {
                 <tr>
                   <td className="p-4 font-mono">{o.reference}</td>
                   <td>{o.customer_name}<br /><span className="text-canela">{o.email}</span></td>
-                  <td>{o.payment_method === "mpesa" ? "M-Pesa" : "e-Mola"}<br /><span className="text-canela">+{o.phone}</span></td>
+                  <td>{methodLabel(o)}{isManual(o) && " (manual)"}<br /><span className="text-canela">+{o.phone}</span></td>
                   <td>{formatDate(o.created_at)}</td>
                   <td className="font-semibold">{formatMT(o.total_mt)}</td>
-                  <td><StatusBadge status={o.status} /></td>
+                  <td><StatusBadge status={o.status} />
+                    {o.status === "pending" && isManual(o) && (
+                      <span className="mt-1 block text-xs text-canela">{o.provider_transaction_id ? "Código recebido, por confirmar" : "À espera do código"}</span>
+                    )}
+                  </td>
                   <td className="p-4 text-right"><button type="button" className="text-acafrao-600 hover:underline" onClick={() => setOpen(open === o.id ? null : o.id)} aria-expanded={open === o.id}>{open === o.id ? "Fechar" : "Detalhes"}</button></td>
                 </tr>
                 {open === o.id && (
                   <tr className="bg-nata/60">
                     <td colSpan={7} className="p-4">
                       <ul className="mb-3 space-y-1">{o.order_items?.map((i) => <li key={i.id}>{i.title}: {formatMT(i.price_mt)}</li>)}</ul>
-                      {o.provider_transaction_id && <p className="mb-3 text-canela">ID da transação: <span className="font-mono">{o.provider_transaction_id}</span></p>}
+                      {o.provider_transaction_id && <p className="mb-3 text-canela">{isManual(o) ? "Código indicado pelo cliente" : "ID da transação"}: <span className="font-mono font-semibold text-cacau">{o.provider_transaction_id}</span></p>}
+                      {isManual(o) && o.status === "pending" && (
+                        <p className="mb-3 text-canela">Pagamento manual: procure no SMS do {methodLabel(o)} o valor de {formatMT(o.total_mt)} vindo de +{o.phone}{o.provider_transaction_id ? " com este código" : ""}. Só confirme depois de ver o SMS do operador, nunca apenas por uma captura de ecrã.</p>
+                      )}
                       <div className="flex flex-wrap gap-2">
                         {o.status !== "paid" && <button type="button" className="btn-outline !py-2 text-sm" onClick={() => setStatus(o, "paid")}>Confirmar pagamento manualmente</button>}
                         {o.status === "pending" && <button type="button" className="btn-outline !py-2 text-sm" onClick={() => setStatus(o, "cancelled")}>Cancelar</button>}

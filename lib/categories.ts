@@ -6,7 +6,7 @@ export const CATEGORIES: Category[] = [
   { slug: "pratos-tradicionais", name: "Pratos Tradicionais", description: "Matapa, caril, xiguinha e os clássicos da mesa moçambicana.", accent: "#E8731C" },
   { slug: "receitas-saudaveis", name: "Receitas Saudáveis", description: "Refeições equilibradas, com mais legumes e menos fritos.", accent: "#7A8B3A" },
   { slug: "receitas-economicas", name: "Receitas Económicas", description: "Comida boa para a família inteira, a pensar no orçamento.", accent: "#C95E10" },
-  { slug: "bebidas-e-sumos", name: "Bebidas e Sumos", description: "Sumos naturais de malambe, maçanica, tamarindo e mais.", accent: "#D4A24C" },
+  { slug: "bebidas-e-sumos", name: "Bebidas e Sumos", description: "Sumos, batidos e chás naturais feitos em casa.", accent: "#D4A24C" },
 ];
 
 export const categoryName = (slug: string) =>

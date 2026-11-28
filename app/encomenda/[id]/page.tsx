@@ -3,10 +3,12 @@ import { Download, Star } from "lucide-react";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { formatDate, formatMT } from "@/lib/format";
+import { WHATSAPP_NUMBER } from "@/lib/env";
+import { formatDate, formatMT, formatMzPhone } from "@/lib/format";
 
+type Manual = { payTo: string; receiverName: string | null; code: string | null };
 type Data = {
-  order: { id: string; reference: string; customer_name: string; email: string; total_mt: number; status: string; payment_method: string; paid_at: string | null; created_at: string; order_items: { ebook_id: string | null; title: string; price_mt: number }[] };
+  order: { id: string; reference: string; customer_name: string; email: string; total_mt: number; status: string; payment_method: string; paid_at: string | null; created_at: string; manual: Manual | null; order_items: { ebook_id: string | null; title: string; price_mt: number }[] };
   downloads: { ebookId: string | null; title: string; url: string | null }[];
 };
 
@@ -37,7 +39,9 @@ export default function EncomendaPage() {
     let timer: ReturnType<typeof setTimeout>;
     const tick = async () => {
       const d = await load();
-      if (d?.order?.status === "pending" && tries++ < 60) timer = setTimeout(tick, 5000);
+      // Pagamento manual demora mais (a loja confirma à mão): verifica a cada 15 s durante 1 hora.
+      const manual = Boolean(d?.order?.manual);
+      if (d?.order?.status === "pending" && tries++ < (manual ? 240 : 60)) timer = setTimeout(tick, manual ? 15000 : 5000);
     };
     tick();
     return () => clearTimeout(timer);
@@ -57,7 +61,9 @@ export default function EncomendaPage() {
       <h1 className="mt-4 text-5xl">{paid ? `Obrigado, ${order.customer_name.split(" ")[0]}!` : "A sua encomenda"}</h1>
       <p className="mt-3 text-canela">Referência {order.reference}, feita a {formatDate(order.created_at)}. Total {formatMT(order.total_mt)}.</p>
 
-      {order.status === "pending" && <p className="mt-6 rounded-2xl bg-acafrao-100 p-5">Confirme o pagamento no seu telemóvel. Esta página atualiza sozinha.</p>}
+      {order.status === "pending" && (order.manual
+        ? <ManualPayment order={order} manual={order.manual} token={token} onSent={load} />
+        : <p className="mt-6 rounded-2xl bg-acafrao-100 p-5">Confirme o pagamento no seu telemóvel. Esta página atualiza sozinha.</p>)}
       {order.status === "failed" && (
         <div className="mt-6 rounded-2xl bg-red-50 p-5 text-red-900">
           O pagamento não foi confirmado. Se o dinheiro saiu da sua conta, envie-nos a referência {order.reference} pelo WhatsApp.
@@ -88,6 +94,70 @@ export default function EncomendaPage() {
         </>
       )}
     </Shell>
+  );
+}
+
+function ManualPayment({ order, manual, token, onSent }: { order: Data["order"]; manual: Manual; token: string; onSent: () => Promise<unknown> }) {
+  const label = order.payment_method === "emola" ? "e-Mola" : "M-Pesa";
+  const [state, setState] = useState<{ kind: "idle" | "sending" | "error"; msg?: string }>({ kind: "idle" });
+  const [editing, setEditing] = useState(!manual.code);
+
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setState({ kind: "sending" });
+    const res = await fetch(`/api/orders/${order.id}/proof`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token, code: new FormData(e.currentTarget).get("code") }),
+    });
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok) return setState({ kind: "error", msg: d.error ?? "Não foi possível enviar o código." });
+    await onSent();
+    setEditing(false);
+    setState({ kind: "idle" });
+  }
+
+  const waText = encodeURIComponent(
+    `Olá ChefBook! Paguei a encomenda ${order.reference} (${formatMT(order.total_mt)}) por ${label}.` +
+    (manual.code ? ` Código da transação: ${manual.code}.` : "") + " Envio o comprovativo em anexo.",
+  );
+
+  return (
+    <div className="mt-6 space-y-6">
+      <ol className="space-y-4 rounded-3xl bg-white p-6 ring-1 ring-canela/10">
+        <li>
+          <p className="text-sm font-semibold text-canela">1. Envie o pagamento por {label}</p>
+          <p className="mt-1 font-display text-4xl">{formatMzPhone(manual.payTo)}</p>
+          <p className="mt-1">Valor: <strong>{formatMT(order.total_mt)}</strong>{manual.receiverName && <> · em nome de <strong>{manual.receiverName}</strong></>}</p>
+          <p className="mt-1 text-sm text-canela">Confirme o nome que aparece no telemóvel antes de introduzir o PIN. Nunca lhe pedimos o PIN.</p>
+        </li>
+        <li>
+          <p className="text-sm font-semibold text-canela">2. Indique o código da transação do SMS de confirmação</p>
+          {editing ? (
+            <form onSubmit={submit} className="mt-2 flex flex-wrap gap-3">
+              <label htmlFor="code" className="sr-only">Código da transação</label>
+              <input id="code" name="code" required minLength={6} maxLength={40} defaultValue={manual.code ?? ""} placeholder="Ex.: 9K7XB2ABCD" autoCapitalize="characters" className="field !w-auto flex-1 font-mono uppercase" />
+              <button type="submit" className="btn-primary" disabled={state.kind === "sending"}>{state.kind === "sending" ? "A enviar…" : "Enviar código"}</button>
+              {state.kind === "error" && <p role="alert" className="w-full text-red-700">{state.msg}</p>}
+            </form>
+          ) : (
+            <p className="mt-2">Código enviado: <span className="font-mono font-semibold">{manual.code}</span>{" "}
+              <button type="button" className="text-sm text-acafrao-600 underline" onClick={() => setEditing(true)}>corrigir</button></p>
+          )}
+        </li>
+        {WHATSAPP_NUMBER && (
+          <li>
+            <p className="text-sm font-semibold text-canela">3. Envie o comprovativo pelo WhatsApp (opcional, acelera a confirmação)</p>
+            <a href={`https://wa.me/${WHATSAPP_NUMBER}?text=${waText}`} target="_blank" rel="noopener noreferrer" className="btn-outline mt-2">Enviar comprovativo no WhatsApp</a>
+          </li>
+        )}
+      </ol>
+      <p className="rounded-2xl bg-acafrao-100 p-5">
+        {manual.code
+          ? "Recebemos o código. Assim que confirmarmos o pagamento, os PDFs aparecem nesta página. Ela atualiza sozinha."
+          : "Depois de pagar, indique o código acima para confirmarmos o pagamento."}
+        {" "}Guarde o endereço desta página para voltar mais tarde.
+      </p>
+    </div>
   );
 }
 

@@ -96,6 +96,9 @@ create table if not exists public.orders (
 );
 create index if not exists orders_status_idx on public.orders(status);
 create index if not exists orders_created_idx on public.orders(created_at desc);
+-- Um código de transação (M-Pesa / e-Mola) só pode pagar uma encomenda.
+create unique index if not exists orders_txid_unique on public.orders(provider_transaction_id)
+  where provider_transaction_id is not null;
 
 create table if not exists public.order_items (
   id uuid primary key default gen_random_uuid(),
@@ -134,6 +137,17 @@ create table if not exists public.newsletter_subscribers (
   email text not null unique,
   created_at timestamptz not null default now()
 );
+
+-- =========================================================
+-- Permissões de acesso às tabelas
+-- Os projetos Supabase recentes não as dão automaticamente a tabelas
+-- criadas por SQL. Quem vê cada linha continua a ser decidido pelo RLS abaixo.
+-- =========================================================
+grant usage on schema public to anon, authenticated, service_role;
+grant all on all tables in schema public to service_role;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant select on public.ebooks, public.reviews to anon;
+grant execute on function public.is_admin() to anon, authenticated, service_role;
 
 -- =========================================================
 -- Row Level Security

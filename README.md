@@ -30,6 +30,8 @@ Nenhum pagamento é simulado. Cada método só aparece como ativo quando as suas
 | M-Pesa (Vodacom) | C2B síncrono da Open API. O cliente confirma o PIN no telemóvel e a resposta `INS-0` marca a encomenda como paga. | `lib/payments/mpesa.ts` |
 | e-Mola (Movitel) | Pedido de pagamento e confirmação assíncrona por webhook assinado (HMAC-SHA256 no cabeçalho `x-signature`) em `/api/payments/webhook/emola`. | `lib/payments/emola.ts` |
 
+**Pagamento manual (sem contrato com o operador).** Se a API de um método não estiver configurada mas `MPESA_MANUAL_NUMBER` / `EMOLA_MANUAL_NUMBER` estiverem preenchidos, o cliente envia o valor para esse número, indica na página da encomenda o código da transação do SMS (e pode enviar o comprovativo pelo WhatsApp). A loja confirma em `/admin/encomendas` depois de ver o SMS do operador. Cada código só pode ser usado numa encomenda. Ficheiro: `lib/payments/manual.ts`.
+
 - **M-Pesa:** registe-se em developer.mpesa.vm.co.mz, teste com `MPESA_ENV=sandbox` e mude para `production` depois de a Vodacom aprovar a conta.
 - **e-Mola:** a API de comerciante é fornecida pela Movitel (ou por um agregador) mediante contrato. Ajuste os nomes dos campos em `charge()` e em `parseEmolaWebhook()` à documentação que receber.
 - **Outro método:** crie um ficheiro em `lib/payments/` que implemente `PaymentProvider` e registe-o em `lib/payments/index.ts`.

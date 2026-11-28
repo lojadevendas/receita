@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { cartTotal, useCart } from "@/lib/cart";
 import { formatMT } from "@/lib/format";
 
-type Method = { id: "mpesa" | "emola"; label: string; configured: boolean };
+type Method = { id: "mpesa" | "emola"; label: string; configured: boolean; mode?: "api" | "manual" };
 const HINT: Record<Method["id"], string> = { mpesa: "Vodacom, números 84 e 85", emola: "Movitel, números 86 e 87" };
 
 export default function CheckoutPage() {
@@ -74,7 +74,7 @@ export default function CheckoutPage() {
             <legend className="mb-4 font-display text-2xl">Os seus dados</legend>
             <div className="sm:col-span-2"><label htmlFor="name" className="label">Nome completo</label><input id="name" name="name" required minLength={2} className="field" autoComplete="name" /></div>
             <div><label htmlFor="email" className="label">Email</label><input id="email" name="email" type="email" required className="field" autoComplete="email" /></div>
-            <div><label htmlFor="phone" className="label">Número para pagar</label><input id="phone" name="phone" required inputMode="tel" placeholder="84 123 4567" className="field" autoComplete="tel" /></div>
+            <div><label htmlFor="phone" className="label">Número de onde vai pagar</label><input id="phone" name="phone" required inputMode="tel" placeholder="84 123 4567" className="field" autoComplete="tel" /></div>
           </fieldset>
 
           <fieldset disabled={busy}>
@@ -94,14 +94,20 @@ export default function CheckoutPage() {
 
           {error && <p role="alert" className="rounded-xl bg-red-50 p-4 text-red-800">{error}</p>}
 
-          {busy ? (
+          {selected?.configured && selected.mode === "manual" && !busy && (
+            <p className="rounded-2xl bg-acafrao-100 p-5 text-sm">
+              No passo seguinte mostramos o número {selected.label} para onde enviar {formatMT(total)}. Depois indica o código da transação do SMS e enviamos o eBook assim que confirmarmos o pagamento.
+            </p>
+          )}
+
+          {busy && selected?.mode !== "manual" ? (
             <div role="status" className="rounded-2xl bg-acafrao-100 p-5">
               <p className="font-semibold">Confirme o pagamento no seu telemóvel.</p>
               <p className="mt-1 text-canela">Vai receber um pedido do {selected?.label ?? "operador"} para introduzir o PIN. Não feche esta página.</p>
             </div>
           ) : (
-            <button type="submit" className="btn-primary w-full sm:w-auto" disabled={!selected?.configured}>
-              Pagar {formatMT(total)}
+            <button type="submit" className="btn-primary w-full sm:w-auto" disabled={busy || !selected?.configured}>
+              {selected?.mode === "manual" ? `Continuar para pagamento (${formatMT(total)})` : `Pagar ${formatMT(total)}`}
             </button>
           )}
           {!busy && selected && !selected.configured && (

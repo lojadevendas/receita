@@ -5,6 +5,7 @@ import { supabaseConfigured } from "@/lib/env";
 import { normalizeMzPhone } from "@/lib/format";
 import { markOrderFailed, markOrderPaid } from "@/lib/orders";
 import { providers } from "@/lib/payments";
+import { manualNumber } from "@/lib/payments/manual";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { supabaseAdmin } from "@/lib/supabase/server";
 
@@ -43,7 +44,9 @@ export async function POST(req: Request) {
   }
 
   const provider = providers[method];
-  if (!provider.isConfigured()) {
+  const useApi = provider.isConfigured();
+  const payTo = useApi ? null : manualNumber(method);
+  if (!useApi && !payTo) {
     return NextResponse.json({ error: `O pagamento por ${provider.label} ainda não está ativo. Escolha outro método ou contacte-nos pelo WhatsApp.` }, { status: 503 });
   }
 
@@ -75,12 +78,16 @@ export async function POST(req: Request) {
       total_mt: total,
       payment_method: method,
       access_token: accessToken,
+      provider_response: payTo ? { mode: "manual", pay_to: payTo } : null,
     })
     .select("id")
     .single();
   if (orderErr || !order) return NextResponse.json({ error: "Não foi possível criar a encomenda. Tente de novo." }, { status: 500 });
 
   await db.from("order_items").insert(ebooks.map((e) => ({ order_id: order.id, ebook_id: e.id, title: e.title, price_mt: e.price_mt })));
+
+  // Pagamento manual: a página da encomenda mostra para onde enviar o dinheiro.
+  if (!useApi) return NextResponse.json({ orderId: order.id, token: accessToken, status: "pending" });
 
   try {
     const result = await provider.charge({ orderId: order.id, reference, amount: total, phone });

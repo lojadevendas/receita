@@ -42,7 +42,7 @@ export function Hero() {
             className="mt-10 max-w-sm text-sm text-nata/60"
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }}
           >
-            Pague com M-Pesa ou e-Mola e descarregue o PDF logo a seguir.
+            Pague com M-Pesa ou e-Mola e descarregue o PDF assim que o pagamento for confirmado.
           </motion.p>
         </div>
 

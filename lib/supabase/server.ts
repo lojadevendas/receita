@@ -4,10 +4,17 @@ import { createServerClient, type CookieOptions } from "@supabase/ssr";
 type CookieList = { name: string; value: string; options: CookieOptions }[];
 import { createClient } from "@supabase/supabase-js";
 
+/**
+ * O Next.js 14 guarda em cache os fetch() do servidor. Os dados da base de dados
+ * (estado das encomendas, catálogo editado no painel) têm de vir sempre frescos.
+ */
+const noStoreFetch: typeof fetch = (input, init) => fetch(input, { ...init, cache: "no-store" });
+
 /** Cliente com a sessão do utilizador (respeita RLS). */
 export function supabaseServer() {
   const store = cookies();
   return createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+    global: { fetch: noStoreFetch },
     cookies: {
       getAll: () => store.getAll(),
       setAll: (list: CookieList) => {
@@ -29,5 +36,6 @@ export function supabaseAdmin() {
   }
   return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, key, {
     auth: { persistSession: false, autoRefreshToken: false },
+    global: { fetch: noStoreFetch },
   });
 }

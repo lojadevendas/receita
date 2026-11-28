@@ -7,7 +7,8 @@ import { CategoryIcon } from "../ui/CategoryIcon";
 export function CategoriesGrid({ counts }: { counts?: Record<string, number> }) {
   return (
     <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {CATEGORIES.map((c) => (
+      {/* Com contagens, esconde as categorias que ainda não têm eBooks publicados. */}
+      {CATEGORIES.filter((c) => !counts || (counts[c.slug] ?? 0) > 0).map((c) => (
         <li key={c.slug}>
           <Link href={`/ebooks?categoria=${c.slug}`} className="group relative flex h-full items-start gap-5 overflow-hidden rounded-3xl bg-white p-6 ring-1 ring-canela/10 transition hover:ring-acafrao/40">
             <motion.span

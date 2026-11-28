@@ -85,7 +85,7 @@ export default async function EbookPage({ params }: { params: { slug: string } }
             <li className="flex gap-3"><Zap className="shrink-0 text-ouro" aria-hidden /> <span>Entrega digital imediata: o botão de download aparece assim que o pagamento é confirmado.</span></li>
             <li className="flex gap-3"><Smartphone className="shrink-0 text-ouro" aria-hidden /> <span>Abre no telemóvel, tablet ou computador, e pode ser impresso.</span></li>
           </ul>
-          <p className="mt-6 text-sm text-nata/60">Pagamento por M-Pesa ou e-Mola, confirmado no seu telemóvel.</p>
+          <p className="mt-6 text-sm text-nata/60">Pagamento por M-Pesa ou e-Mola, a partir do seu telemóvel.</p>
         </aside>
       </section>
 
