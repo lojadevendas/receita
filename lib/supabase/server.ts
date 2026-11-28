@@ -11,8 +11,8 @@ import { createClient } from "@supabase/supabase-js";
 const noStoreFetch: typeof fetch = (input, init) => fetch(input, { ...init, cache: "no-store" });
 
 /** Cliente com a sessão do utilizador (respeita RLS). */
-export function supabaseServer() {
-  const store = cookies();
+export async function supabaseServer() {
+  const store = await cookies();
   return createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
     global: { fetch: noStoreFetch },
     cookies: {

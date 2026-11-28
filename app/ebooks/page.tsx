@@ -8,9 +8,10 @@ import { getEbooks } from "@/lib/data";
 export const metadata = { title: "eBooks" };
 export const revalidate = 60;
 
-export default async function EbooksPage({ searchParams }: { searchParams: { categoria?: string; q?: string } }) {
-  const category = CATEGORIES.some((c) => c.slug === searchParams.categoria) ? searchParams.categoria : undefined;
-  const q = searchParams.q?.trim().slice(0, 60) || undefined;
+export default async function EbooksPage({ searchParams }: { searchParams: Promise<{ categoria?: string; q?: string }> }) {
+  const sp = await searchParams;
+  const category = CATEGORIES.some((c) => c.slug === sp.categoria) ? sp.categoria : undefined;
+  const q = sp.q?.trim().slice(0, 60) || undefined;
   const ebooks = await getEbooks({ category, q });
   const chip = (active: boolean) => `rounded-full px-4 py-2 text-sm font-medium transition ${active ? "bg-cacau text-nata" : "bg-white text-canela ring-1 ring-canela/15 hover:ring-canela/40"}`;
 

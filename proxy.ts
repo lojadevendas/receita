@@ -1,8 +1,9 @@
-import { createServerClient, type CookieOptions } from "@supabase/ssr";
+﻿import { createServerClient, type CookieOptions } from "@supabase/ssr";
 type CookieList = { name: string; value: string; options: CookieOptions }[];
 import { NextResponse, type NextRequest } from "next/server";
 
-export async function middleware(req: NextRequest) {
+/** Protege o /admin: sem sessão iniciada, redireciona para o login. */
+export async function proxy(req: NextRequest) {
   let res = NextResponse.next({ request: req });
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
     return NextResponse.redirect(new URL("/entrar?next=/admin", req.url));

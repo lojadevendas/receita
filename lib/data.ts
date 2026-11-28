@@ -25,7 +25,7 @@ export async function getEbooks(opts: { category?: string; featured?: boolean; q
         (!opts.q || `${e.title} ${e.short_description}`.toLowerCase().includes(opts.q.toLowerCase())),
     );
   }
-  let query = supabaseServer().from("ebooks").select(PUBLIC_COLUMNS).eq("is_published", true).order("created_at", { ascending: false });
+  let query = (await supabaseServer()).from("ebooks").select(PUBLIC_COLUMNS).eq("is_published", true).order("created_at", { ascending: false });
   if (opts.category) query = query.eq("category", opts.category);
   if (opts.featured) query = query.eq("is_featured", true);
   if (opts.q) query = query.or(`title.ilike.%${opts.q.replace(/[%,()]/g, "")}%,short_description.ilike.%${opts.q.replace(/[%,()]/g, "")}%`);
@@ -36,13 +36,13 @@ export async function getEbooks(opts: { category?: string; featured?: boolean; q
 
 export async function getEbookBySlug(slug: string): Promise<Ebook | null> {
   if (!supabaseConfigured) return demo.find((e) => e.slug === slug) ?? null;
-  const { data } = await supabaseServer().from("ebooks").select(PUBLIC_COLUMNS).eq("slug", slug).eq("is_published", true).maybeSingle();
+  const { data } = await (await supabaseServer()).from("ebooks").select(PUBLIC_COLUMNS).eq("slug", slug).eq("is_published", true).maybeSingle();
   return data ? ({ ...data, pdf_path: null } as Ebook) : null;
 }
 
 export async function getApprovedReviews(ebookId?: string): Promise<Review[]> {
   if (!supabaseConfigured) return [];
-  let q = supabaseServer().from("reviews").select("id,ebook_id,name,rating,comment,approved,created_at").eq("approved", true).order("created_at", { ascending: false }).limit(9);
+  let q = (await supabaseServer()).from("reviews").select("id,ebook_id,name,rating,comment,approved,created_at").eq("approved", true).order("created_at", { ascending: false }).limit(9);
   if (ebookId) q = q.eq("ebook_id", ebookId);
   const { data } = await q;
   return (data ?? []) as Review[];

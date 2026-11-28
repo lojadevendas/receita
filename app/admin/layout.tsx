@@ -9,7 +9,7 @@ export const metadata = { title: "Painel", robots: { index: false } };
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   if (!supabaseConfigured) redirect("/entrar");
-  const supabase = supabaseServer();
+  const supabase = await supabaseServer();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/entrar?next=/admin");
   const { data: profile } = await supabase.from("profiles").select("role,full_name").eq("id", user.id).maybeSingle();

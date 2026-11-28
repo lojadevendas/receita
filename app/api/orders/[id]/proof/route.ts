@@ -12,7 +12,8 @@ const same = (a: string, b: string) => a.length === b.length && timingSafeEqual(
 const schema = z.object({ token: z.string().min(10).max(100), code: z.string().max(60) });
 
 /** O cliente indica o código da transação de um pagamento manual. */
-export async function POST(req: Request, { params }: { params: { id: string } }) {
+export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
+  const params = await ctx.params;
   if (!rateLimit(`proof:${clientIp(req)}`, 10)) {
     return NextResponse.json({ error: "Demasiadas tentativas. Aguarde um minuto." }, { status: 429 });
   }

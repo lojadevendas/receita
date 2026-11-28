@@ -9,7 +9,8 @@ export const dynamic = "force-dynamic";
 
 const same = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
-export async function GET(req: Request, { params }: { params: { id: string } }) {
+export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }) {
+  const params = await ctx.params;
   if (!supabaseConfigured) return NextResponse.json({ error: "Base de dados não configurada." }, { status: 503 });
   const token = new URL(req.url).searchParams.get("t") ?? "";
   const db = supabaseAdmin();

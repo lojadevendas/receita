@@ -11,13 +11,15 @@ import { formatMT } from "@/lib/format";
 
 export const revalidate = 60;
 
-export async function generateMetadata({ params }: { params: { slug: string } }) {
-  const e = await getEbookBySlug(params.slug);
+type Props = { params: Promise<{ slug: string }> };
+
+export async function generateMetadata({ params }: Props) {
+  const e = await getEbookBySlug((await params).slug);
   return e ? { title: e.title, description: e.short_description } : { title: "eBook não encontrado" };
 }
 
-export default async function EbookPage({ params }: { params: { slug: string } }) {
-  const ebook = await getEbookBySlug(params.slug);
+export default async function EbookPage({ params }: Props) {
+  const ebook = await getEbookBySlug((await params).slug);
   if (!ebook) notFound();
   const [related, reviews] = await Promise.all([
     getEbooks({ category: ebook.category }),
