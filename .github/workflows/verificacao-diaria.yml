@@ -1,0 +1,80 @@
+name: Verificação diária
+
+on:
+  schedule:
+    - cron: "0 4 * * *" # 04:00 UTC = 06:00 em Maputo
+  workflow_dispatch: # permite correr à mão em Actions → Verificação diária → Run workflow
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: verificacao-diaria
+  cancel-in-progress: false
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci --no-audit --no-fund
+
+      - name: Verificar a loja
+        id: check
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SITE_URL: ${{ vars.SITE_URL }}
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: node scripts/verificacao-diaria.mjs
+
+      - name: Publicar relatório e avisos
+        if: always() && steps.check.outcome == 'success'
+        uses: actions/github-script@v7
+        env:
+          STATUS: ${{ steps.check.outputs.status }}
+        with:
+          script: |
+            const fs = require("fs");
+            const body = fs.readFileSync("relatorio.md", "utf8");
+            const { owner, repo } = context.repo;
+            const run = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`;
+
+            async function ensureLabel(name, color, description) {
+              try { await github.rest.issues.getLabel({ owner, repo, name }); }
+              catch { await github.rest.issues.createLabel({ owner, repo, name, color, description }); }
+            }
+            async function findOpen(label) {
+              const { data } = await github.rest.issues.listForRepo({ owner, repo, labels: label, state: "open", per_page: 1 });
+              return data[0];
+            }
+
+            // 1. Resumo diário: um comentário por dia num aviso fixo.
+            await ensureLabel("relatorio-diario", "0E8A16", "Resumo diário da verificação da loja");
+            let daily = await findOpen("relatorio-diario");
+            if (!daily) {
+              daily = (await github.rest.issues.create({ owner, repo, labels: ["relatorio-diario"],
+                title: "📋 ChefBook: relatório diário",
+                body: "Todos os dias às 06:00 (Maputo) é publicado aqui um comentário com o resultado da verificação da loja.\n\nNão feche este aviso: é aqui que chegam os relatórios." })).data;
+            }
+            await github.rest.issues.createComment({ owner, repo, issue_number: daily.number, body: `${body}\n\n[Detalhes da execução](${run})` });
+
+            // 2. Alerta: abre (ou atualiza) quando há problemas e fecha quando fica tudo bem.
+            await ensureLabel("alerta", "D93F0B", "Problema encontrado pela verificação diária");
+            const open = await findOpen("alerta");
+            if (process.env.STATUS === "alerta") {
+              if (open) await github.rest.issues.createComment({ owner, repo, issue_number: open.number, body: `Ainda há pontos por resolver:\n\n${body}` });
+              else await github.rest.issues.create({ owner, repo, labels: ["alerta"], title: "⚠️ ChefBook: a verificação diária encontrou problemas", body });
+            } else if (open) {
+              await github.rest.issues.createComment({ owner, repo, issue_number: open.number, body: "✅ Resolvido: a verificação de hoje não encontrou problemas." });
+              await github.rest.issues.update({ owner, repo, issue_number: open.number, state: "closed" });
+            }
