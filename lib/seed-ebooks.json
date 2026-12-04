@@ -2,7 +2,7 @@
   {
     "slug": "10-receitas-africanas",
     "title": "10 Receitas Africanas",
-    "subtitle": "Sabores, tradições e pratos para partilhar",
+    "subtitle": "Pratos tradicionais, carnes, peixes e acompanhamentos",
     "short_description": "Frango à zambeziana, matapa, caril de camarão, jollof e mais 6 pratos inspirados em cozinhas africanas.",
     "description": "Uma seleção de 10 pratos inspirados em cozinhas africanas, com ingredientes acessíveis e instruções adaptáveis à cozinha de casa. Cada receita traz a lista de ingredientes e a preparação passo a passo. Ajuste o sal, o picante e os acompanhamentos ao seu gosto.",
     "category": "receitas-africanas",
@@ -26,13 +26,13 @@
       "Medidas em chávenas e colheres",
       "PDF para ler no telemóvel ou imprimir"
     ],
-    "cover_color": "#A97B2C",
+    "cover_color": "#2B1712",
     "is_featured": true
   },
   {
     "slug": "10-bolos-e-sobremesas",
     "title": "10 Bolos e Sobremesas",
-    "subtitle": "Doces caseiros para momentos especiais",
+    "subtitle": "Bolos, pudins e doces para momentos especiais",
     "short_description": "Bolo de chocolate, bolo de laranja, pudim de leite, arroz-doce, mousse de limão e mais 5 doces caseiros.",
     "description": "10 receitas doces para preparar em casa, desde bolos simples a sobremesas frescas. Cada receita indica os ingredientes, a temperatura e o tempo de forno. Use medidas niveladas para resultados mais consistentes.",
     "category": "bolos-e-sobremesas",
@@ -56,7 +56,7 @@
       "Medidas em chávenas e colheres",
       "PDF para ler no telemóvel ou imprimir"
     ],
-    "cover_color": "#8C2F39",
+    "cover_color": "#8F2851",
     "is_featured": true
   },
   {
@@ -86,7 +86,7 @@
       "Pequenos-almoços, almoços e jantares",
       "PDF para ler no telemóvel ou imprimir"
     ],
-    "cover_color": "#7A8B3A",
+    "cover_color": "#315A32",
     "is_featured": true
   },
   {
@@ -116,13 +116,13 @@
       "Ideias para aproveitar sobras",
       "PDF para ler no telemóvel ou imprimir"
     ],
-    "cover_color": "#C95E10",
+    "cover_color": "#A94719",
     "is_featured": true
   },
   {
     "slug": "10-bebidas-e-sumos-naturais",
     "title": "10 Bebidas e Sumos Naturais",
-    "subtitle": "Bebidas refrescantes feitas em casa",
+    "subtitle": "Sumos, batidos e bebidas refrescantes",
     "short_description": "Sumo de laranja, limonada de hortelã, batidos de manga e papaia, chá gelado de hibisco e mais.",
     "description": "10 bebidas simples preparadas com fruta, água, leite ou iogurte. Lave bem frutas e utensílios, prepare perto da hora de servir e mantenha as bebidas refrigeradas. Não é necessário adicionar açúcar.",
     "category": "bebidas-e-sumos",
@@ -146,7 +146,7 @@
       "Sumos, batidos e chás",
       "PDF para ler no telemóvel ou imprimir"
     ],
-    "cover_color": "#D4A24C",
+    "cover_color": "#174B78",
     "is_featured": true
   }
 ]

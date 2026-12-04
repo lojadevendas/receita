@@ -87,7 +87,7 @@ export function makeCoverTexture({ title, subtitle, color, label = "ChefBook" }:
 }
 
 /** Primeira página interior, visível quando o livro abre. */
-export function makePageTexture(title = "Matapa com caranguejo") {
+export function makePageTexture(title = "Matapa de amendoim") {
   const W = 512, H = 716;
   const cv = document.createElement("canvas");
   cv.width = W; cv.height = H;
@@ -103,7 +103,8 @@ export function makePageTexture(title = "Matapa com caranguejo") {
   ctx.font = "600 20px Figtree, sans-serif";
   ctx.fillText("Ingredientes", 48, 176);
   ctx.font = "18px Figtree, sans-serif";
-  ["500 g de folhas de mandioca", "2 chávenas de amendoim pilado", "1 coco ralado", "4 caranguejos limpos", "2 dentes de alho", "Sal a gosto"].forEach((t, i) =>
+  // Receita 02 do eBook "10 Receitas Africanas".
+  ["500 g de folhas de mandioca", "200 ml de leite de coco", "150 g de amendoim moído", "1 cebola", "2 dentes de alho", "Sal a gosto"].forEach((t, i) =>
     ctx.fillText(`•  ${t}`, 48, 214 + i * 32),
   );
   ctx.font = "600 20px Figtree, sans-serif";
